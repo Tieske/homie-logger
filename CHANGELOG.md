@@ -30,11 +30,10 @@ The scope of what is covered by the version number excludes:
 
 ## Version history
 
-### Version X.Y.Z, unreleased
+### Unreleased
 
-- a fix
-- a change
-
-### Version 0.1.0, released 01-Jan-2022
-
-- initial release
+- `homie-logger`: subscribes to Homie 5 `$log` topics
+  (`homie/5/<device-id>/$log/<level>`) across an MQTT domain, and forwards
+  each message into LuaLogging, prefixed with the device id. Configuration
+  is entirely through environment variables (`HOMIELOGGER_MQTT_URI`,
+  `HOMIELOGGER_LOG_*`).
