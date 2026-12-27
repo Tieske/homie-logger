@@ -96,6 +96,23 @@ describe("homie-logger", function()
       assert.same({ { level = "info", message = "[my-device] all good" } }, logged)
     end))
 
+
+    it("defaults the MQTT client id to identify this tool and its version",
+    bc.timeout(2, function()
+      local client = homie_logger.run{
+        mqtt_uri = "fake-broker",
+        logger = fake_logger({}),
+        mqtt_client_opts = {
+          version = 5,
+          connector = broker:connector(),
+        },
+      }
+      finally(function() client:shutdown() end)
+
+      assert.matches("^homie%-logger%-v" .. homie_logger._VERSION:gsub("%.", "%%.") .. "%-%x+$",
+                      client.opts.id)
+    end))
+
   end)
 
 end)

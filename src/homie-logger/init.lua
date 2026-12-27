@@ -88,8 +88,8 @@ end
 -- @tparam string config.mqtt_uri the broker URI (`mqtt://` or `mqtts://`)
 -- @tparam table config.logger a LuaLogging logger instance
 -- @tparam[opt] table config.mqtt_client_opts extra `mqtt.client` options
--- (e.g. `connector`, for tests); `uri`, `clean`, and `reconnect` are set
--- by this function unless already present in this table
+-- (e.g. `connector`, for tests); `uri`, `clean`, `reconnect`, and `id` are
+-- set by this function unless already present in this table
 -- @treturn table the `mqtt.client` instance, already added to the loop
 function M.run(config)
   if type(config) ~= "table" then
@@ -117,6 +117,12 @@ function M.run(config)
   end
   if client_opts.reconnect == nil then
     client_opts.reconnect = true
+  end
+  if not client_opts.id then
+    -- without this, luamqtt assigns its own generic "luamqtt-v..." id; give
+    -- the broker (and its logs) something that identifies this tool and
+    -- its version instead. Mirrors luamqtt's own default-id format.
+    client_opts.id = ("homie-logger-v%s-%07x"):format(M._VERSION, math.random(0, 0xFFFFFFF))
   end
 
   local client = mqtt.client(client_opts)
