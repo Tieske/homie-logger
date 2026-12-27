@@ -1,6 +1,6 @@
-project='[repo-name]'
-title='[module-name] docs'
-description='[short-description]'
+project='homie-logger'
+title='homie-logger docs'
+description='Homie logger that catches Homie5 logs of mqtt and logs them to stdout (or elsewhere)'
 
 format='markdown'
 use_markdown_titles = true
