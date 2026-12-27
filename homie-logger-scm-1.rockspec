@@ -27,7 +27,7 @@ dependencies = {
   "lua >= 5.2, < 5.6",
   "luamqttt >= 1.0.4",
   "copas >= 4.12",
-  "lualogging >= 1.6, < 2",
+  "lualogging >= 1.8.3, < 2",
 }
 
 build = {

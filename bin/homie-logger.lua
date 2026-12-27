@@ -16,11 +16,6 @@
 --
 -- homie-logger
 
--- a long-running process writing log lines should not sit on a full stdio
--- buffer: flush after every line, same as a terminal would, even when
--- stdout is redirected to a file/pipe (the normal case for this tool).
-io.stdout:setvbuf("line")
-
 local homie_logger = require "homie-logger"
 
 if arg[1] == "--help" or arg[1] == "-h" then

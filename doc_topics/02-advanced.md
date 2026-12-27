@@ -32,22 +32,26 @@ luamqtt itself uses.
 
 A fake broker cannot catch everything, though -- see the next section.
 
-## 2.3 Why stdout is explicitly line-buffered
+## 2.3 Why log output needs to flush promptly
 
-`bin/homie-logger.lua` sets `io.stdout:setvbuf("line")` before doing
-anything else. Without it, log lines sit in Lua's fully-buffered stdio
-until the buffer fills or the process exits -- harmless for a short-lived
-script, but this is a long-running process whose entire purpose is to make
-log lines visible promptly, and its stdout is normally redirected to a
-file, a pipe, or a container runtime's log capture, never a terminal
-(where Lua, like C, would default to line-buffering on its own).
+This is a long-running process whose entire purpose is to make log lines
+visible promptly, and its stdout is normally redirected to a file, a
+pipe, or a container runtime's log capture -- never a terminal, where Lua
+would default to line-buffering on its own. Without a flush, a line can
+sit in Lua's fully-buffered stdio until the buffer fills or the process
+exits.
+
+LuaLogging's console appender flushes after every write (as of
+[lualogging 1.8.3](https://github.com/lunarmodules/lualogging)), which is
+why this project requires at least that version. It is also why this
+matters more than it might for another tool: since this process has no
+signal handler for a graceful shutdown (see "2.5 Why there is no graceful
+shutdown" below), a line that hasn't flushed yet can be lost outright, not
+just delayed.
 
 This was caught only by an actual end-to-end run against a real local
-broker -- the fake-broker tests above never touch real stdio, so they
-could not have surfaced it. It is also why this matters more than it might
-for another tool: since this process has no signal handler for a graceful
-shutdown (see "2.5 Why there is no graceful shutdown" below), a buffered
-line that hasn't flushed yet can be lost outright, not just delayed.
+broker, before lualogging 1.8.3 existed -- the fake-broker tests above
+never touch real stdio, so they could not have surfaced it.
 
 ## 2.4 TLS
 
