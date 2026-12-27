@@ -28,7 +28,18 @@ against an in-process fake broker, via
 [busted-luamqttt](https://github.com/Tieske/busted-luamqttt)'s
 `FakeBroker5` (MQTT v5.0, matching Homie 5) -- no real sockets, no real
 broker process, but the actual wire protocol and wildcard-topic matching
-luamqtt itself uses.
+luamqtt itself uses. `spec/03-cli_spec.lua` spawns the installed
+`homie-logger` binary as a subprocess to check its fail-fast startup
+validation (a missing/empty broker URI, an invalid
+`HOMIELOGGER_APPLOG_LOGLEVEL`).
+
+What none of the above can exercise is `bin/homie-logger.lua`'s split
+between its own operational logger (stderr) and the forwarded `$log`
+messages (stdout) -- that only shows up once a real `mqtt.client` is
+actually running and luamqtt's own logging picks up whichever logger is
+the LuaLogging default at that moment. That was verified manually,
+against a real local Mosquitto broker: operational connect/subscribe
+messages landed on stderr, the forwarded message alone on stdout.
 
 A fake broker cannot catch everything, though -- see the next section.
 

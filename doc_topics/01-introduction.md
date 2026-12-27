@@ -45,25 +45,37 @@ export HOMIELOGGER_MQTT_URI="mqtts://user:password@broker.local"
 ```
 
 There is no default broker: the process fails fast at startup if
-`HOMIELOGGER_MQTT_URI` is not set.
+`HOMIELOGGER_MQTT_URI` is not set (or set to an empty string).
 
-### 1.2.1 Logging target
+### 1.2.1 Two loggers: operational (stderr) vs. forwarded (stdout)
 
-The rest of the configuration goes through LuaLogging's own
-[`logging.envconfig`](https://lunarmodules.github.io/lualogging/) module,
-using the `HOMIELOGGER_LOG` prefix:
+This tool uses two independent loggers, so its own operational chatter
+never mixes with the actual Homie `$log` messages it forwards:
 
-```shell
-export HOMIELOGGER_LOG_LOGLEVEL="info"      # default: "INFO"
-export HOMIELOGGER_LOG_LOGGER="console"     # default: "console"; also "file", "rsyslog", "socket", "email", ...
-export HOMIELOGGER_LOG_DESTINATION="stdout" # default: "stdout" for this tool (LuaLogging itself defaults to "stderr")
-```
+- **Operational log** (MQTT connect/subscribe/reconnect messages, and
+  anything luamqtt logs internally): always goes to stderr, as a plain
+  console logger. Only its level is configurable:
 
-Any option a given LuaLogging appender accepts can be set the same way, as
-`HOMIELOGGER_LOG_<OPTION>`. See `logging.envconfig`'s own documentation for
-the full set of recognized suffixes, and each appender's own documentation
-(`logging.console`, `logging.file`, `logging.rsyslog`, ...) for its specific
-options.
+  ```shell
+  export HOMIELOGGER_APPLOG_LOGLEVEL="info" # default: "INFO"
+  ```
+
+- **Forwarded `$log` messages** (this tool's actual output): goes through
+  LuaLogging's own
+  [`logging.envconfig`](https://lunarmodules.github.io/lualogging/)
+  module, using the `HOMIELOGGER_LOG` prefix, and defaults to stdout:
+
+  ```shell
+  export HOMIELOGGER_LOG_LOGLEVEL="info"      # default: "INFO"
+  export HOMIELOGGER_LOG_LOGGER="console"     # default: "console"; also "file", "rsyslog", "socket", "email", ...
+  export HOMIELOGGER_LOG_DESTINATION="stdout" # default: "stdout" for this tool (LuaLogging itself defaults to "stderr")
+  ```
+
+  Any option a given LuaLogging appender accepts can be set the same way,
+  as `HOMIELOGGER_LOG_<OPTION>`. See `logging.envconfig`'s own
+  documentation for the full set of recognized suffixes, and each
+  appender's own documentation (`logging.console`, `logging.file`,
+  `logging.rsyslog`, ...) for its specific options.
 
 ## 1.3 Running it
 

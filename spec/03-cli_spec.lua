@@ -19,4 +19,16 @@ describe("bin/homie-logger.lua", function()
     assert.matches("EXIT:1", output)
   end)
 
+
+  it("fails fast with a clear message when HOMIELOGGER_APPLOG_LOGLEVEL is invalid", function()
+    local handle = io.popen(
+      "HOMIELOGGER_MQTT_URI=mqtt://broker.invalid " ..
+      "HOMIELOGGER_APPLOG_LOGLEVEL=not-a-level homie-logger 2>&1; echo EXIT:$?")
+    local output = handle:read("*a")
+    handle:close()
+
+    assert.matches("HOMIELOGGER_APPLOG_LOGLEVEL", output)
+    assert.matches("EXIT:1", output)
+  end)
+
 end)
