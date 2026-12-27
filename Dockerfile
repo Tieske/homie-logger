@@ -19,7 +19,10 @@ LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.authors="Tieske (https://github.com/Tieske)"
 
 # define env vars
-ENV HOMIELOGGER_MQTT_URI="mqtt://mqtthost:1883"
+# HOMIELOGGER_MQTT_URI is intentionally not given a default here: it is
+# required, and the app fails fast with a clear error if it is unset --
+# baking in a placeholder would silently swallow a forgotten `-e`, leaving
+# the app retrying an address that was never going to work.
 ENV HOMIELOGGER_LOG_LOGLEVEL="info"
 
 # install runtime dependencies

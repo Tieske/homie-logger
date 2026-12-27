@@ -30,7 +30,7 @@ if arg[1] == "--version" then
 end
 
 local mqtt_uri = os.getenv("HOMIELOGGER_MQTT_URI")
-if not mqtt_uri then
+if not mqtt_uri or mqtt_uri == "" then
   io.stderr:write("environment variable HOMIELOGGER_MQTT_URI not set\n")
   os.exit(1)
 end
