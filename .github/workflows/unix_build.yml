@@ -26,7 +26,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        luaVersion: ["5.1", "5.2", "5.3", "5.4", "5.5", "luajit", "luajit-openresty"]
+        # 5.1/LuaJIT are not supported: busted-copas/busted-luamqttt need
+        # Lua 5.2+ to yield a coroutine across a pcall boundary, which
+        # Busted's per-test xpcall relies on.
+        luaVersion: ["5.2", "5.3", "5.4", "5.5"]
 
     steps:
       - name: Checkout

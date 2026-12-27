@@ -1,5 +1,6 @@
 return {
   default = {
+    lua = "busted-copas", -- Copas owns the loop; Busted runs inside it
     verbose = true,
     coverage = true,
     output = "gtest",
